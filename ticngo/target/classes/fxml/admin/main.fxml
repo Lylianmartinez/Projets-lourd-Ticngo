@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.ticngo.ticngo.javafx.admin.AdminController"
+            style="-fx-background-color: #f8f9fa;">
+
+    <!-- HEADER -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16"
+              style="-fx-background-color: #1a1a2e; -fx-padding: 14 20;">
+            <Label text="🎫 Tic'n Go" style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="Administration" style="-fx-text-fill: #adb5bd; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="welcomeLabel" style="-fx-text-fill: #adb5bd; -fx-font-size: 13;"/>
+            <Button text="Déconnexion" onAction="#handleLogout"
+                    style="-fx-background-color: #e63946; -fx-text-fill: white;
+                           -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 6 14;"/>
+        </HBox>
+    </top>
+
+    <!-- CONTENU PRINCIPAL -->
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE"
+                 style="-fx-padding: 10 16;">
+
+            <!-- SPECTACLES -->
+            <Tab text="🎭  Spectacles" fx:id="tabShows">
+                <BorderPane>
+                    <top>
+                        <HBox spacing="10" style="-fx-padding: 10 0;">
+                            <TextField fx:id="searchShowField" promptText="Rechercher..." prefWidth="220"
+                                       onKeyReleased="#filterShows"/>
+                            <Button text="➕ Nouveau"   onAction="#addShow"    style="-fx-background-color: #4361ee; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="✏️ Modifier"  onAction="#editShow"   style="-fx-background-color: #f4a261; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="🗑 Supprimer" onAction="#deleteShow" style="-fx-background-color: #e63946; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="↺ Actualiser" onAction="#loadShows" style="-fx-background-radius: 6;"/>
+                        </HBox>
+                    </top>
+                    <center>
+                        <TableView fx:id="showTable" style="-fx-border-color: #dee2e6;">
+                            <columns>
+                                <TableColumn fx:id="showIdCol"       text="ID"          prefWidth="50"/>
+                                <TableColumn fx:id="showTitleCol"    text="Titre"        prefWidth="250"/>
+                                <TableColumn fx:id="showVenueCol"    text="Lieu"         prefWidth="180"/>
+                                <TableColumn fx:id="showDurationCol" text="Durée (min)"  prefWidth="100"/>
+                                <TableColumn fx:id="showLangCol"     text="Langue"       prefWidth="100"/>
+                                <TableColumn fx:id="showAgeCol"      text="Âge min"      prefWidth="80"/>
+                            </columns>
+                        </TableView>
+                    </center>
+                </BorderPane>
+            </Tab>
+
+            <!-- CLIENTS -->
+            <Tab text="👥  Clients" fx:id="tabClients">
+                <BorderPane>
+                    <top>
+                        <HBox spacing="10" style="-fx-padding: 10 0;">
+                            <TextField fx:id="searchClientField" promptText="Rechercher..." prefWidth="220"
+                                       onKeyReleased="#filterClients"/>
+                            <Button text="✏️ Modifier"  onAction="#editClient"   style="-fx-background-color: #f4a261; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="🗑 Supprimer" onAction="#deleteClient" style="-fx-background-color: #e63946; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="↺ Actualiser" onAction="#loadClients" style="-fx-background-radius: 6;"/>
+                        </HBox>
+                    </top>
+                    <center>
+                        <TableView fx:id="clientTable" style="-fx-border-color: #dee2e6;">
+                            <columns>
+                                <TableColumn fx:id="clientIdCol"    text="ID"        prefWidth="50"/>
+                                <TableColumn fx:id="clientNameCol"  text="Nom"       prefWidth="200"/>
+                                <TableColumn fx:id="clientEmailCol" text="Email"     prefWidth="250"/>
+                                <TableColumn fx:id="clientPhoneCol" text="Téléphone" prefWidth="150"/>
+                            </columns>
+                        </TableView>
+                    </center>
+                </BorderPane>
+            </Tab>
+
+            <!-- BILLETS -->
+            <Tab text="🎟  Billets" fx:id="tabTickets">
+                <BorderPane>
+                    <top>
+                        <HBox spacing="10" style="-fx-padding: 10 0;">
+                            <Button text="✅ Valider"    onAction="#validateTicket" style="-fx-background-color: #2dc653; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="❌ Annuler"    onAction="#cancelTicket"   style="-fx-background-color: #e63946; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="📄 PDF"        onAction="#generatePdf"    style="-fx-background-color: #4361ee; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="↺ Actualiser" onAction="#loadTickets"    style="-fx-background-radius: 6;"/>
+                        </HBox>
+                    </top>
+                    <center>
+                        <TableView fx:id="ticketTable" style="-fx-border-color: #dee2e6;">
+                            <columns>
+                                <TableColumn fx:id="ticketIdCol"      text="ID"          prefWidth="50"/>
+                                <TableColumn fx:id="ticketNumberCol"  text="N° Billet"   prefWidth="160"/>
+                                <TableColumn fx:id="ticketClientCol"  text="Client"      prefWidth="180"/>
+                                <TableColumn fx:id="ticketShowCol"    text="Spectacle"   prefWidth="200"/>
+                                <TableColumn fx:id="ticketDateCol"    text="Date séance" prefWidth="140"/>
+                                <TableColumn fx:id="ticketStatusCol"  text="Statut"      prefWidth="100"/>
+                                <TableColumn fx:id="ticketPriceCol"   text="Prix"        prefWidth="80"/>
+                            </columns>
+                        </TableView>
+                    </center>
+                </BorderPane>
+            </Tab>
+
+            <!-- LIEUX -->
+            <Tab text="📍  Lieux" fx:id="tabVenues">
+                <BorderPane>
+                    <top>
+                        <HBox spacing="10" style="-fx-padding: 10 0;">
+                            <Button text="➕ Nouveau"   onAction="#addVenue"    style="-fx-background-color: #4361ee; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="✏️ Modifier"  onAction="#editVenue"   style="-fx-background-color: #f4a261; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="🗑 Supprimer" onAction="#deleteVenue" style="-fx-background-color: #e63946; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="↺ Actualiser" onAction="#loadVenues" style="-fx-background-radius: 6;"/>
+                        </HBox>
+                    </top>
+                    <center>
+                        <TableView fx:id="venueTable" style="-fx-border-color: #dee2e6;">
+                            <columns>
+                                <TableColumn fx:id="venueIdCol"       text="ID"       prefWidth="50"/>
+                                <TableColumn fx:id="venueNameCol"     text="Nom"      prefWidth="200"/>
+                                <TableColumn fx:id="venueAddressCol"  text="Adresse"  prefWidth="300"/>
+                                <TableColumn fx:id="venueCapacityCol" text="Capacité" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+                    </center>
+                </BorderPane>
+            </Tab>
+
+        </TabPane>
+    </center>
+</BorderPane>

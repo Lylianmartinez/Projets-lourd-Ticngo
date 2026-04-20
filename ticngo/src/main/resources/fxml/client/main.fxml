@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.ticngo.ticngo.javafx.client.ClientController"
+            style="-fx-background-color: #f8f9fa;">
+
+    <!-- HEADER -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16"
+              style="-fx-background-color: #1a1a2e; -fx-padding: 14 20;">
+            <Label text="🎫 Tic'n Go" style="-fx-text-fill: white; -fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="Espace Client" style="-fx-text-fill: #adb5bd; -fx-font-size: 14;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="welcomeLabel" style="-fx-text-fill: #adb5bd; -fx-font-size: 13;"/>
+            <Button text="Déconnexion" onAction="#handleLogout"
+                    style="-fx-background-color: #e63946; -fx-text-fill: white;
+                           -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 6 14;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-padding: 10 16;">
+
+            <!-- SPECTACLES -->
+            <Tab text="🎭  Spectacles">
+                <BorderPane>
+                    <top>
+                        <HBox spacing="10" style="-fx-padding: 10 0;">
+                            <TextField fx:id="searchShowField" promptText="Rechercher un spectacle..." prefWidth="260"
+                                       onKeyReleased="#filterShows"/>
+                            <Button text="🎟 Réserver" onAction="#bookShow"
+                                    style="-fx-background-color: #4361ee; -fx-text-fill: white;
+                                           -fx-background-radius: 6; -fx-font-weight: bold;"/>
+                            <Button text="↺ Actualiser" onAction="#loadShows" style="-fx-background-radius: 6;"/>
+                        </HBox>
+                    </top>
+                    <center>
+                        <TableView fx:id="showTable" style="-fx-border-color: #dee2e6;">
+                            <columns>
+                                <TableColumn fx:id="showTitleCol"       text="Titre"            prefWidth="280"/>
+                                <TableColumn fx:id="showVenueCol"       text="Lieu"              prefWidth="200"/>
+                                <TableColumn fx:id="showDurationCol"    text="Durée"             prefWidth="100"/>
+                                <TableColumn fx:id="showLangCol"        text="Langue"            prefWidth="100"/>
+                                <TableColumn fx:id="showNextSessionCol" text="Prochaine séance"  prefWidth="180"/>
+                            </columns>
+                        </TableView>
+                    </center>
+                </BorderPane>
+            </Tab>
+
+            <!-- MES BILLETS -->
+            <Tab text="🎟  Mes Billets">
+                <BorderPane>
+                    <top>
+                        <HBox spacing="10" style="-fx-padding: 10 0;">
+                            <Button text="📷 Voir QR Code" onAction="#showQrCode"
+                                    style="-fx-background-color: #4361ee; -fx-text-fill: white; -fx-background-radius: 6;"/>
+                            <Button text="↺ Actualiser" onAction="#loadMyTickets" style="-fx-background-radius: 6;"/>
+                        </HBox>
+                    </top>
+                    <center>
+                        <TableView fx:id="ticketTable" style="-fx-border-color: #dee2e6;">
+                            <columns>
+                                <TableColumn fx:id="ticketNumberCol" text="N° Billet"   prefWidth="160"/>
+                                <TableColumn fx:id="ticketShowCol"   text="Spectacle"   prefWidth="250"/>
+                                <TableColumn fx:id="ticketDateCol"   text="Date séance" prefWidth="150"/>
+                                <TableColumn fx:id="ticketPricingCol" text="Tarif"      prefWidth="150"/>
+                                <TableColumn fx:id="ticketStatusCol" text="Statut"      prefWidth="100"/>
+                                <TableColumn fx:id="ticketPriceCol"  text="Prix"        prefWidth="80"/>
+                            </columns>
+                        </TableView>
+                    </center>
+                </BorderPane>
+            </Tab>
+
+        </TabPane>
+    </center>
+</BorderPane>
