@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
@@ -31,15 +32,22 @@ public class ClientController {
 
     // ─── Spectacles ──────────────────────────────────────────────────────────
     @FXML private TableView<Show>          showTable;
-    @FXML private TableColumn<Show,String> showTitleCol, showVenueCol,
-                                           showDurationCol, showLangCol, showNextSessionCol;
+    @FXML private TableColumn<Show,String> showTitleCol;
+    @FXML private TableColumn<Show,String> showVenueCol;
+    @FXML private TableColumn<Show,String> showDurationCol;
+    @FXML private TableColumn<Show,String> showLangCol;
+    @FXML private TableColumn<Show,String> showNextSessionCol;
     @FXML private TextField searchShowField;
     private ObservableList<Show> allShows = FXCollections.observableArrayList();
 
     // ─── Mes billets ─────────────────────────────────────────────────────────
     @FXML private TableView<Ticket>          ticketTable;
-    @FXML private TableColumn<Ticket,String> ticketNumberCol, ticketShowCol, ticketDateCol,
-                                              ticketPricingCol, ticketStatusCol, ticketPriceCol;
+    @FXML private TableColumn<Ticket,String> ticketNumberCol;
+    @FXML private TableColumn<Ticket,String> ticketShowCol;
+    @FXML private TableColumn<Ticket,String> ticketDateCol;
+    @FXML private TableColumn<Ticket,String> ticketPricingCol;
+    @FXML private TableColumn<Ticket,String> ticketStatusCol;
+    @FXML private TableColumn<Ticket,String> ticketPriceCol;
 
     // ─── Dépendances ─────────────────────────────────────────────────────────
     @Autowired private ShowRepository          showRepository;
@@ -75,7 +83,7 @@ public class ClientController {
         showNextSessionCol.setCellValueFactory(c -> {
             // Cherche la prochaine séance de ce spectacle
             List<Session> sessions = sessionRepository
-                    .findByShowIdAndDateTimeAfterOrderByDateTimeAsc(c.getValue().getId(), LocalDateTime.now());
+                    .findByShowIdAndDateTimeAfterOrderByDateTimeAsc(c.getValue().getId(), LocalDateTime.now(ZoneId.systemDefault()));
             String next = sessions.isEmpty() ? "Aucune séance" : sessions.get(0).getDateTime().format(FMT);
             return new SimpleStringProperty(next);
         });
@@ -97,7 +105,7 @@ public class ClientController {
         if (selected == null) { alert("Sélectionnez un spectacle."); return; }
 
         List<Session> sessions = sessionRepository
-                .findByShowIdAndDateTimeAfterOrderByDateTimeAsc(selected.getId(), LocalDateTime.now());
+                .findByShowIdAndDateTimeAfterOrderByDateTimeAsc(selected.getId(), LocalDateTime.now(ZoneId.systemDefault()));
         if (sessions.isEmpty()) { alert("Aucune séance disponible pour ce spectacle."); return; }
 
         List<PricingCategory> pricings = pricingRepository.findAll();
@@ -134,33 +142,40 @@ public class ClientController {
         dlg.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         dlg.showAndWait().ifPresent(btn -> {
-            if (btn != ButtonType.OK) return;
-            Session session   = sessionBox.getValue();
-            PricingCategory p = pricingBox.getValue();
-            int qty           = qtySpinner.getValue();
-            Client client     = sessionContext.getCurrentClient();
-
-            if (session == null || p == null) return;
-            if (session.getAvailableSeats() != null && session.getAvailableSeats() < qty) {
-                alert("Pas assez de places disponibles (" + session.getAvailableSeats() + " restantes).");
-                return;
-            }
-
-            try {
-                for (int i = 0; i < qty; i++) {
-                    TicketForm tf = new TicketForm();
-                    tf.setClientId(client.getId());
-                    tf.setSessionId(session.getId());
-                    tf.setPricingCategoryId(p.getId());
-                    tf.setPricePaid(p.getFinalPrice());
-                    ticketService.create(tf);
-                }
-                alert(qty + " billet(s) réservé(s) avec succès !");
-                loadMyTickets();
-            } catch (Exception e) {
-                alert("Erreur lors de la réservation : " + e.getMessage());
+            if (btn == ButtonType.OK) {
+                confirmBooking(sessionBox.getValue(), pricingBox.getValue(), qtySpinner.getValue());
             }
         });
+    }
+
+    /** Valide la disponibilité puis crée les billets pour la réservation choisie. */
+    private void confirmBooking(Session session, PricingCategory pricing, int qty) {
+        if (session == null || pricing == null) {
+            return;
+        }
+        if (session.getAvailableSeats() != null && session.getAvailableSeats() < qty) {
+            alert("Pas assez de places disponibles (" + session.getAvailableSeats() + " restantes).");
+            return;
+        }
+        try {
+            Client client = sessionContext.getCurrentClient();
+            createTickets(client, session, pricing, qty);
+            alert(qty + " billet(s) réservé(s) avec succès !");
+            loadMyTickets();
+        } catch (Exception e) {
+            alert("Erreur lors de la réservation : " + e.getMessage());
+        }
+    }
+
+    private void createTickets(Client client, Session session, PricingCategory pricing, int qty) {
+        for (int i = 0; i < qty; i++) {
+            TicketForm tf = new TicketForm();
+            tf.setClientId(client.getId());
+            tf.setSessionId(session.getId());
+            tf.setPricingCategoryId(pricing.getId());
+            tf.setPricePaid(pricing.getFinalPrice());
+            ticketService.create(tf);
+        }
     }
 
     // ─── MES BILLETS ─────────────────────────────────────────────────────────

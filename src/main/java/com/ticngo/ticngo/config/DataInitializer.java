@@ -3,6 +3,8 @@ package com.ticngo.ticngo.config;
 import com.ticngo.ticngo.entity.*;
 import com.ticngo.ticngo.entity.Ticket.TicketStatus;
 import com.ticngo.ticngo.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * Initialise des données de démonstration au démarrage si la base est vide.
@@ -17,6 +20,12 @@ import java.time.LocalDateTime;
  */
 @Component
 public class DataInitializer implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
+
+    private static final String DEMO_CLIENT_PASSWORD = "client123";
+    private static final BigDecimal STANDARD_PRICE = new BigDecimal("35.00");
+    private static final String LANG_FRENCH = "Français";
 
     @Autowired private AdminRepository adminRepo;
     @Autowired private VenueRepository venueRepo;
@@ -40,7 +49,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void fixExpiredSessions() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
         sessionRepo.findAll().stream()
             .filter(s -> s.getDateTime().isBefore(now))
             .forEach(s -> {
@@ -54,9 +63,9 @@ public class DataInitializer implements CommandLineRunner {
         clientRepo.findAll().stream()
             .filter(c -> c.getPassword() == null || c.getPassword().isBlank())
             .forEach(c -> {
-                c.setPassword(passwordEncoder.encode("client123"));
+                c.setPassword(passwordEncoder.encode(DEMO_CLIENT_PASSWORD));
                 clientRepo.save(c);
-                System.out.println(">>> Mot de passe initialisé pour : " + c.getEmail());
+                log.info(">>> Mot de passe initialisé pour : {}", c.getEmail());
             });
     }
 
@@ -67,7 +76,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setPassword(passwordEncoder.encode("admin123"));
             admin.setRole(Admin.AdminRole.SUPER_ADMIN);
             adminRepo.save(admin);
-            System.out.println(">>> Compte admin créé : admin@ticngo.fr / admin123");
+            log.info(">>> Compte admin créé : admin@ticngo.fr / admin123");
         }
     }
 
@@ -93,16 +102,16 @@ public class DataInitializer implements CommandLineRunner {
         venueRepo.save(comedie);
 
         // Tarifs
-        PricingCategory plein = createPricing("Plein tarif", "Tarif standard", new BigDecimal("35.00"), 0);
-        PricingCategory reduit = createPricing("Tarif réduit", "Étudiants, demandeurs d'emploi", new BigDecimal("35.00"), 30);
-        PricingCategory groupe = createPricing("Groupe (10+)", "À partir de 10 personnes", new BigDecimal("35.00"), 20);
+        PricingCategory plein = createPricing("Plein tarif", "Tarif standard", STANDARD_PRICE, 0);
+        PricingCategory reduit = createPricing("Tarif réduit", "Étudiants, demandeurs d'emploi", STANDARD_PRICE, 30);
+        PricingCategory groupe = createPricing("Groupe (10+)", "À partir de 10 personnes", STANDARD_PRICE, 20);
 
         // Spectacle 1
         Show show1 = new Show();
         show1.setTitle("Les Misérables — La Comédie Musicale");
         show1.setVenue(olympia);
         show1.setDurationMinutes(150);
-        show1.setLanguage("Français");
+        show1.setLanguage(LANG_FRENCH);
         show1.setShortDescription("Le chef-d'œuvre de Victor Hugo adapté en comédie musicale spectaculaire.");
         show1.setLongDescription("Plongez dans le Paris du XIXe siècle avec Jean Valjean, Fantine et Cosette dans cette adaptation grandiose qui mêle chants, danses et décors époustouflants.");
         show1.getTags().add(tagComedyMusical);
@@ -110,16 +119,16 @@ public class DataInitializer implements CommandLineRunner {
         showRepo.save(show1);
 
         // Séances spectacle 1
-        createSession(show1, LocalDateTime.now().plusDays(7).withHour(20).withMinute(0), 1996);
-        createSession(show1, LocalDateTime.now().plusDays(8).withHour(15).withMinute(0), 1996);
-        createSession(show1, LocalDateTime.now().plusDays(14).withHour(20).withMinute(0), 1996);
+        createSession(show1, LocalDateTime.now(ZoneId.systemDefault()).plusDays(7).withHour(20).withMinute(0), 1996);
+        createSession(show1, LocalDateTime.now(ZoneId.systemDefault()).plusDays(8).withHour(15).withMinute(0), 1996);
+        createSession(show1, LocalDateTime.now(ZoneId.systemDefault()).plusDays(14).withHour(20).withMinute(0), 1996);
 
         // Spectacle 2
         Show show2 = new Show();
         show2.setTitle("Gad Elmaleh — Heureux !");
         show2.setVenue(comedie);
         show2.setDurationMinutes(90);
-        show2.setLanguage("Français");
+        show2.setLanguage(LANG_FRENCH);
         show2.setShortDescription("Gad Elmaleh revient sur scène avec un nouveau spectacle plein de bonne humeur.");
         show2.getTags().add(tagOnemanShow);
         show2.getTags().add(tagHumour);
@@ -131,16 +140,16 @@ public class DataInitializer implements CommandLineRunner {
         show3.setTitle("Le Petit Prince — Spectacle jeunesse");
         show3.setVenue(comedie);
         show3.setDurationMinutes(60);
-        show3.setLanguage("Français");
+        show3.setLanguage(LANG_FRENCH);
         show3.setMinAge(3);
         show3.setShortDescription("Adaptation théâtrale du chef-d'œuvre de Saint-Exupéry pour toute la famille.");
         show3.getTags().add(tagJeunesse);
         show3.getTags().add(tagTheatre);
         showRepo.save(show3);
-        createSession(show3, LocalDateTime.now().plusDays(5).withHour(14).withMinute(0), 600);
+        createSession(show3, LocalDateTime.now(ZoneId.systemDefault()).plusDays(5).withHour(14).withMinute(0), 600);
 
-        Session session2 = createSession(show2, LocalDateTime.now().plusDays(3).withHour(20).withMinute(30), 600);
-        createSession(show2, LocalDateTime.now().plusDays(10).withHour(19).withMinute(0), 600);
+        Session session2 = createSession(show2, LocalDateTime.now(ZoneId.systemDefault()).plusDays(3).withHour(20).withMinute(30), 600);
+        createSession(show2, LocalDateTime.now(ZoneId.systemDefault()).plusDays(10).withHour(19).withMinute(0), 600);
 
         // Clients
         Client client1 = new Client();
@@ -148,23 +157,23 @@ public class DataInitializer implements CommandLineRunner {
         client1.setEmail("marie.dupont@email.fr");
         client1.setPhone("+33 6 12 34 56 78");
         client1.setAddress("10 Rue de Rivoli, 75001 Paris");
-        client1.setPassword(passwordEncoder.encode("client123"));
+        client1.setPassword(passwordEncoder.encode(DEMO_CLIENT_PASSWORD));
         clientRepo.save(client1);
 
         Client client2 = new Client();
         client2.setName("Jean Martin");
         client2.setEmail("jean.martin@email.fr");
-        client2.setPassword(passwordEncoder.encode("client123"));
+        client2.setPassword(passwordEncoder.encode(DEMO_CLIENT_PASSWORD));
         clientRepo.save(client2);
 
         Client client3 = new Client();
         client3.setName("Sophie Bernard");
         client3.setEmail("sophie.bernard@email.fr");
         client3.setPhone("+33 7 98 76 54 32");
-        client3.setPassword(passwordEncoder.encode("client123"));
+        client3.setPassword(passwordEncoder.encode(DEMO_CLIENT_PASSWORD));
         clientRepo.save(client3);
 
-        System.out.println(">>> Comptes clients de démo : marie.dupont@email.fr / client123");
+        log.info(">>> Comptes clients de démo : marie.dupont@email.fr / client123");
 
         // Billets
         createTicket(client1, session2, plein, new BigDecimal("35.00"), TicketStatus.VALID);
@@ -172,7 +181,7 @@ public class DataInitializer implements CommandLineRunner {
         createTicket(client3, session2, plein, new BigDecimal("35.00"), TicketStatus.CANCELLED);
         createTicket(client1, session2, groupe, new BigDecimal("28.00"), TicketStatus.VALID);
 
-        System.out.println(">>> Données de démonstration chargées.");
+        log.info(">>> Données de démonstration chargées.");
     }
 
     private Tag createTag(String label) {

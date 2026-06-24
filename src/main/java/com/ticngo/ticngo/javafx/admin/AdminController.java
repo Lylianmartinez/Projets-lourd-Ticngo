@@ -29,28 +29,40 @@ public class AdminController {
 
     // ─── Spectacles ──────────────────────────────────────────────────────────
     @FXML private TableView<Show>          showTable;
-    @FXML private TableColumn<Show,String> showIdCol, showTitleCol, showVenueCol,
-                                           showDurationCol, showLangCol, showAgeCol;
+    @FXML private TableColumn<Show,String> showIdCol;
+    @FXML private TableColumn<Show,String> showTitleCol;
+    @FXML private TableColumn<Show,String> showVenueCol;
+    @FXML private TableColumn<Show,String> showDurationCol;
+    @FXML private TableColumn<Show,String> showLangCol;
+    @FXML private TableColumn<Show,String> showAgeCol;
     @FXML private TextField searchShowField;
     private ObservableList<Show> allShows = FXCollections.observableArrayList();
 
     // ─── Clients ─────────────────────────────────────────────────────────────
     @FXML private TableView<Client>          clientTable;
-    @FXML private TableColumn<Client,String> clientIdCol, clientNameCol,
-                                              clientEmailCol, clientPhoneCol;
+    @FXML private TableColumn<Client,String> clientIdCol;
+    @FXML private TableColumn<Client,String> clientNameCol;
+    @FXML private TableColumn<Client,String> clientEmailCol;
+    @FXML private TableColumn<Client,String> clientPhoneCol;
     @FXML private TextField searchClientField;
     private ObservableList<Client> allClients = FXCollections.observableArrayList();
 
     // ─── Billets ─────────────────────────────────────────────────────────────
     @FXML private TableView<Ticket>          ticketTable;
-    @FXML private TableColumn<Ticket,String> ticketIdCol, ticketNumberCol, ticketClientCol,
-                                              ticketShowCol, ticketDateCol, ticketStatusCol,
-                                              ticketPriceCol;
+    @FXML private TableColumn<Ticket,String> ticketIdCol;
+    @FXML private TableColumn<Ticket,String> ticketNumberCol;
+    @FXML private TableColumn<Ticket,String> ticketClientCol;
+    @FXML private TableColumn<Ticket,String> ticketShowCol;
+    @FXML private TableColumn<Ticket,String> ticketDateCol;
+    @FXML private TableColumn<Ticket,String> ticketStatusCol;
+    @FXML private TableColumn<Ticket,String> ticketPriceCol;
 
     // ─── Lieux ───────────────────────────────────────────────────────────────
     @FXML private TableView<Venue>          venueTable;
-    @FXML private TableColumn<Venue,String> venueIdCol, venueNameCol,
-                                             venueAddressCol, venueCapacityCol;
+    @FXML private TableColumn<Venue,String> venueIdCol;
+    @FXML private TableColumn<Venue,String> venueNameCol;
+    @FXML private TableColumn<Venue,String> venueAddressCol;
+    @FXML private TableColumn<Venue,String> venueCapacityCol;
 
     // ─── Services ────────────────────────────────────────────────────────────
     @Autowired private ShowRepository    showRepository;
@@ -61,6 +73,7 @@ public class AdminController {
     @Autowired private SessionContext    sessionContext;
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final String MSG_SELECT_TICKET = "Sélectionnez un billet.";
 
     // ─── Initialisation ──────────────────────────────────────────────────────
 
@@ -175,8 +188,8 @@ public class AdminController {
             show.setVenue(venueBox.getValue());
             show.setLanguage(langF.getText().trim());
             show.setShortDescription(descF.getText().trim());
-            try { show.setDurationMinutes(Integer.parseInt(durationF.getText().trim())); } catch (NumberFormatException ignored) {}
-            try { show.setMinAge(Integer.parseInt(ageF.getText().trim())); } catch (NumberFormatException ignored) {}
+            try { show.setDurationMinutes(Integer.parseInt(durationF.getText().trim())); } catch (NumberFormatException e) { /* champ optionnel : valeur ignorée si non numérique */ }
+            try { show.setMinAge(Integer.parseInt(ageF.getText().trim())); } catch (NumberFormatException e) { /* champ optionnel : valeur ignorée si non numérique */ }
             return show;
         });
 
@@ -276,14 +289,14 @@ public class AdminController {
 
     @FXML public void validateTicket() {
         Ticket t = ticketTable.getSelectionModel().getSelectedItem();
-        if (t == null) { alert("Sélectionnez un billet."); return; }
+        if (t == null) { alert(MSG_SELECT_TICKET); return; }
         ticketService.updateStatus(t.getId(), Ticket.TicketStatus.VALID);
         loadTickets();
     }
 
     @FXML public void cancelTicket() {
         Ticket t = ticketTable.getSelectionModel().getSelectedItem();
-        if (t == null) { alert("Sélectionnez un billet."); return; }
+        if (t == null) { alert(MSG_SELECT_TICKET); return; }
         if (confirm("Annuler le billet " + t.getTicketNumber() + " ?")) {
             ticketService.updateStatus(t.getId(), Ticket.TicketStatus.CANCELLED);
             loadTickets();
@@ -292,7 +305,7 @@ public class AdminController {
 
     @FXML public void generatePdf() {
         Ticket t = ticketTable.getSelectionModel().getSelectedItem();
-        if (t == null) { alert("Sélectionnez un billet."); return; }
+        if (t == null) { alert(MSG_SELECT_TICKET); return; }
         try {
             byte[] pdf = ticketService.generatePdf(t.getId());
             File f = new File(System.getProperty("user.home"), "billet_" + t.getTicketNumber() + ".pdf");
@@ -363,7 +376,7 @@ public class AdminController {
             if (nameF.getText().isBlank()) { alert("Le nom est obligatoire."); return null; }
             venue.setName(nameF.getText().trim());
             venue.setAddress(addressF.getText().trim());
-            try { venue.setCapacity(Integer.parseInt(capacityF.getText().trim())); } catch (NumberFormatException ignored) {}
+            try { venue.setCapacity(Integer.parseInt(capacityF.getText().trim())); } catch (NumberFormatException e) { /* champ optionnel : valeur ignorée si non numérique */ }
             return venue;
         });
 

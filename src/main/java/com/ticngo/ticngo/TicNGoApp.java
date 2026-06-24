@@ -15,15 +15,23 @@ public class TicNGoApp extends Application {
 
     @Override
     public void init() {
-        springContext = new SpringApplicationBuilder(TicngoApplication.class)
-                .run(getParameters().getRaw().toArray(new String[0]));
+        setSpringContext(new SpringApplicationBuilder(TicngoApplication.class)
+                .run(getParameters().getRaw().toArray(new String[0])));
     }
 
     @Override
     public void start(Stage stage) throws Exception {
-        primaryStage = stage;
+        setPrimaryStage(stage);
         navigateTo("/fxml/login.fxml", "Tic'n Go — Connexion", 460, 420, false);
         primaryStage.show();
+    }
+
+    private static void setSpringContext(ConfigurableApplicationContext context) {
+        springContext = context;
+    }
+
+    private static void setPrimaryStage(Stage stage) {
+        primaryStage = stage;
     }
 
     @Override

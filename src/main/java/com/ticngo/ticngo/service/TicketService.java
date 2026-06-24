@@ -18,6 +18,8 @@ import com.ticngo.ticngo.repository.ClientRepository;
 import com.ticngo.ticngo.repository.PricingCategoryRepository;
 import com.ticngo.ticngo.repository.SessionRepository;
 import com.ticngo.ticngo.repository.TicketRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -35,6 +37,8 @@ import java.util.NoSuchElementException;
 
 @Service
 public class TicketService {
+
+    private static final Logger log = LoggerFactory.getLogger(TicketService.class);
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -186,7 +190,9 @@ public class TicketService {
             qrImage.setAlignment(Image.ALIGN_CENTER);
             qrImage.scaleToFit(150, 150);
             document.add(qrImage);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            // QR code optionnel : le billet reste valide sans, on n'interrompt pas la génération du PDF
+            log.warn("Impossible d'ajouter le QR code au PDF du billet : {}", e.getMessage());
         }
 
         document.close();
@@ -219,7 +225,9 @@ public class TicketService {
                 ticket.getStatus().getLabel().toLowerCase()
             ));
             mailSender.send(msg);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            // L'envoi d'email est best-effort : un échec ne doit pas bloquer l'annulation du billet
+            log.warn("Échec de l'envoi de l'email d'annulation : {}", e.getMessage());
         }
     }
 
